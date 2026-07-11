@@ -288,7 +288,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        Built by Aakhilesh Yaddanapudi · Analysis is model-generated and evidence-linked — verify quotes against the source before acting on them.
+        Built by Aakhilesh Donthula · Analysis is model-generated and evidence-linked — verify quotes against the source before acting on them.
       </footer>
     </div>
   );
