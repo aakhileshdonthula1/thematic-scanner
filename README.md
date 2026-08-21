@@ -1,12 +1,18 @@
 # Thematic Exposure Scanner
 
-Paste an earnings call transcript, name a theme (GLP-1 exposure, AI capex, tariff risk), and get a scored, evidence-backed analyst read.
+Paste an earnings call transcript, name a theme (GLP-1 exposure, AI capex, tariff risk), and get a scored, evidence-backed analyst read. Also supports scanning a list of up to 15 tickers at once, ranked by exposure.
 
-**Architecture:** Vite + React frontend, with a Vercel serverless function at `api/analyze.js` acting as the backend relay. The Anthropic API key exists only as a server-side environment variable. The browser never sees it, and neither does anyone reading your bundle.
+**Architecture:** Vite + React frontend, with Vercel serverless functions acting as the backend:
+- `api/analyze.js` — single-transcript mode. Thin request handler around `api/lib/scoreTranscript.js`.
+- `api/scan-tickers.js` — ticker-list mode. For each ticker: fetches its latest earnings call transcript via `api/lib/providers/roic.js`, then scores it with the same `scoreTranscript.js` logic, and returns a ranked list.
+- `api/lib/scoreTranscript.js` — the Claude call + analysis prompt, shared by both endpoints.
+- `api/lib/providers/roic.js` — all ROIC.ai-specific fetching logic, isolated in one file. To switch transcript providers later, write a new file exporting the same `fetchLatestTranscript(ticker)` shape and swap the import in `scan-tickers.js`.
+
+Both the Anthropic API key and the ROIC API key exist only as server-side environment variables. The browser never sees either one, and neither does anyone reading your bundle.
 
 ## Run locally
 
-The frontend alone (`npm run dev`) won't run the analysis, because `/api/analyze` only exists when Vercel's runtime is serving it. Use the Vercel CLI, which runs both together:
+The frontend alone (`npm run dev`) won't run the analysis, because `/api/analyze` and `/api/scan-tickers` only exist when Vercel's runtime is serving them. Use the Vercel CLI, which runs both together:
 
 ```bash
 npm install
@@ -18,9 +24,17 @@ First run will ask you to log in and link the project. Then create a file called
 
 ```
 ANTHROPIC_API_KEY=sk-ant-your-key-here
+ROIC_API_KEY=your-roic-api-key-here
 ```
 
-`vercel dev` picks it up automatically. Open http://localhost:3000. The `.gitignore` already excludes `.env.local`, so the key never gets committed.
+`vercel dev` picks it up automatically. Open http://localhost:3000. The `.gitignore` already excludes `.env.local`, so the keys never get committed. `ROIC_API_KEY` is only needed for ticker-list mode — single-transcript mode works without it.
+
+### Ticker-list mode notes
+
+- Limited to 15 tickers per scan (`MAX_TICKERS` in `api/scan-tickers.js`).
+- Tickers are processed with a concurrency cap of 3 at a time (`MAX_CONCURRENT` in the same file), to stay under ROIC's rate limit (5 req/min on their free tier) and avoid firing 15 parallel Claude calls at once. If you're on ROIC's free tier and see errors mentioning rate limits, lower this to 1 or 2.
+- A full 15-ticker scan can take a minute or two, so `vercel.json` sets `maxDuration: 300` for `api/scan-tickers.js`. **This requires either the Pro plan, or the Hobby plan with Fluid Compute enabled** — on Hobby without Fluid Compute, functions cap at 60s and long scans will fail with a 504. Check Project Settings → Functions in the Vercel dashboard if you hit that.
+- The exact ROIC endpoint used (`api/lib/providers/roic.js`) was set from their published docs but their docs page showed more than one endpoint pattern — worth a quick check against your ROIC account's own API docs before your first real scan, in case it's changed.
 
 ## Deploy (about 15 minutes total)
 

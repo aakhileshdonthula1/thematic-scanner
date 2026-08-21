@@ -567,6 +567,137 @@ textarea:focus {
   margin: 20px;
 }
 
+/* ---------- Mode tabs ---------- */
+
+.mode-tabs {
+  display: flex;
+  gap: 6px;
+  padding-top: 18px;
+}
+
+.mode-tab {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.mode-tab:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+.mode-tab.active {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+
+.mode-tab:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.field-warning {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--oxblood);
+  margin-top: 6px;
+}
+
+/* ---------- Ranked ticker table ---------- */
+
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rank-table thead th {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--card);
+  background: var(--ink);
+  text-align: left;
+  padding: 10px 14px;
+}
+
+.rank-table th.col-rank,
+.rank-table td.col-rank {
+  width: 40px;
+  text-align: center;
+}
+
+.rank-table th.col-score,
+.rank-table td.col-score {
+  text-align: right;
+  padding-right: 20px;
+}
+
+.rank-table tbody td {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rank-row {
+  transition: background 0.1s;
+}
+
+.rank-row.clickable {
+  cursor: pointer;
+}
+
+.rank-row.clickable:hover {
+  background: var(--green-tint);
+}
+
+.rank-row.open {
+  background: var(--green-tint);
+}
+
+.rank-row td .ticker {
+  font-size: 11px;
+}
+
+.row-status {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.row-status.muted {
+  color: var(--ink-faint);
+}
+
+.row-status.error {
+  color: var(--oxblood);
+  font-weight: 600;
+}
+
+.rank-row-detail td {
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.rank-row-detail .note {
+  border: none;
+  border-radius: 0;
+}
+
 .footer {
   font-family: var(--mono);
   font-size: 11px;

@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/scan-tickers.js": {
+      "maxDuration": 300
+    }
+  }
+}
